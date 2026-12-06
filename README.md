@@ -27,6 +27,13 @@ to complete the installation from the command line.
 
 ## Relase notes ##
 
+### Moodle 5.3 ###
+
+**Version 0.3.5**
+
+- Set supported Moodle version to 5.3
+- Version number is now higher than on Moodle 4.5 (0.3.4)
+
 ### Moodle 5.0 ###
 
 **Version 0.3.2**
