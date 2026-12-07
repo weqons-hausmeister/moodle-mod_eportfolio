@@ -152,7 +152,7 @@ function mod_eportfolio_render_overview_table($courseid, $cmid, $url, $tsort = n
             // Add additional info icon for showing feedbacktext.
             if ($ent->feedbacktext != './') {
                 $gradefeedback =
-                        html_writer::tag('i', '', ['class' => 'fa fa-info-circle ml-3', 'data-bs-toggle' => 'tooltip',
+                        html_writer::tag('i', '', ['class' => 'fa fa-info-circle ms-3', 'data-bs-toggle' => 'tooltip',
                                 'data-bs-placement' => 'bottom', 'title' => format_string($ent->feedbacktext)]);
 
                 $grade .= $gradefeedback;
