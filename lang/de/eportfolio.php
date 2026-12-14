@@ -70,48 +70,94 @@ $string['eportfolio:addinstance'] = 'Neues ePortfolio Bewertung hinzufügen';
 $string['eportfolio:grade_eport'] = 'ePortfolio bewerten';
 $string['eportfolio:view'] = 'ePortfolio anzeigen';
 
-$string['error:noeportfoliocourse'] = 'Dieser Kurs wurde nicht als ePortfolio Kurs markiert!';
-$string['error:noeportfolios:found'] = 'Aktuell liegen keine ePortfolios zur Bewertung vor!';
-$string['error:noeportfolios:found:student'] = 'Sie haben bisher noch kein ePortfolio zur Bewertung eingereicht!
-Öffnen Sie Ihr ePortfolio und reichen Sie eine Datei zur Bewertung ein.';
-$string['error:noeportfolios:found:student:link'] = 'Mein ePortfolio anzeigen';
-$string['error:noeportfolio:file:found'] = 'Die aufgerufene Datei konnte nicht gefunden werden!';
+$string['error:noeportfolio:file:found'] = 'Die aufgerufene Datei konnte nicht gefunden werden.';
+$string['error:submission:wrongactivity'] = 'Die aufgerufene Einreichung gehört nicht zu dieser Aktivität.';
 $string['error:missingcapability:actions'] =
-        'Sie haben nicht die erforderlichen Berechtigungen, um die gewählte Aktion auszuführen!';
+        'Sie haben nicht die erforderlichen Berechtigungen, um die gewählte Aktion auszuführen.';
 
-$string['actions:header'] = 'Aktion ausführen';
+// Course is not marked as ePortfolio course.
+$string['noeportfoliocourse:heading'] = 'Dieser Kurs ist kein ePortfolio-Kurs';
+$string['noeportfoliocourse:text'] =
+        'Markieren Sie den Kurs in den Kurseinstellungen als ePortfolio-Kurs, damit Teilnehmer/innen hier ihre ePortfolios einreichen können.';
+$string['noeportfoliocourse:action'] = 'Kurseinstellungen öffnen';
+$string['noeportfoliocourse:student:heading'] = 'Einreichungen sind noch nicht möglich';
+$string['noeportfoliocourse:student:text'] =
+        'Diese Aktivität ist noch nicht für Einreichungen bereit. Bitte wenden Sie sich an Ihre Trainer/innen.';
 
-// Overview table.
-$string['overview:table:title'] = 'Titel';
-$string['overview:table:userfullname'] = 'Geteilt von';
-$string['overview:table:sharestart'] = 'Geteilt am';
-$string['overview:table:grade'] = 'Bewertung';
-$string['overview:table:actions'] = 'Aktionen';
+// Overview for graders.
+$string['submissions:heading'] = 'Einreichungen';
+$string['submissions:caption'] = 'Zur Bewertung eingereichte ePortfolios in dieser Aktivität';
+$string['submissions:progress'] = '{$a->graded} von {$a->total} bewertet';
+$string['submissions:progress:label'] = 'Bewertungsfortschritt';
+$string['submissions:search'] = 'Nach Name oder Titel suchen';
+$string['submissions:filter:legend'] = 'Nach Status filtern';
+$string['submissions:filter:all'] = 'Alle ({$a})';
+$string['submissions:filter:open'] = 'Offen ({$a})';
+$string['submissions:filter:graded'] = 'Bewertet ({$a})';
+$string['submissions:filter:apply'] = 'Anwenden';
+$string['submissions:filter:reset'] = 'Filter zurücksetzen';
+$string['submissions:resultinfo'] = '{$a->shown} von {$a->total} angezeigt';
+$string['submissions:col:participant'] = 'Teilnehmer/in';
+$string['submissions:col:title'] = 'Titel';
+$string['submissions:col:submitted'] = 'Eingereicht am';
+$string['submissions:col:status'] = 'Status';
+$string['submissions:col:grade'] = 'Bewertung';
+$string['submissions:col:actions'] = 'Aktionen';
+$string['submissions:btn:grade'] = 'Bewerten';
+$string['submissions:btn:regrade'] = 'Bewertung ändern';
+$string['submissions:rowcontext'] = '{$a->title} von {$a->name}';
+$string['submissions:moreactions'] = 'Weitere Aktionen für {$a}';
+$string['submissions:empty:heading'] = 'Noch keine Einreichungen';
+$string['submissions:empty:text'] =
+        'Sobald Teilnehmer/innen in dieser Aktivität ein ePortfolio zur Bewertung teilen, wird es hier aufgelistet.';
+$string['submissions:noresults:heading'] = 'Keine passenden Einreichungen';
+$string['submissions:noresults:text'] = 'Ändern Sie den Suchtext oder den Statusfilter.';
+$string['status:open'] = 'Offen';
+$string['status:graded'] = 'Bewertet';
+$string['grade:percent'] = '{$a} %';
+$string['grade:notgraded'] = 'Nicht bewertet';
+$string['feedback:available'] = 'Feedback vorhanden';
+$string['notspecified'] = 'Nicht angegeben';
 
-$string['overview:table:btn:grade'] = 'Bewerten';
-$string['overview:table:btn:view'] = 'Anzeigen';
-$string['overview:table:btn:delete'] = 'Neue Freigabe erlauben';
-$string['overview:table:btn:delete:help'] = 'Mit Klick auf "Neue Freigabe erlauben" wird die aktuelle Einreichung entfernt und die bisher gesetzten Bewertungen gelöscht.
-Die Kursteilnehmer/innen erhalten die Möglichkeit, ihre Einreichung erneut durchzuführen, z. B. um eine korrigierte Version bereitzustellen.';
+// Own submissions of participants.
+$string['mysubmission:heading'] = 'Ihre Einreichung';
+$string['mysubmission:feedback'] = 'Feedback';
+$string['mysubmission:view'] = 'Ansehen';
+$string['mysubmission:empty:heading'] = 'Sie haben noch kein ePortfolio eingereicht';
+$string['mysubmission:empty:text'] = 'Teilen Sie ein ePortfolio über Teilen → Zur Bewertung.';
+$string['mysubmission:empty:action'] = 'Zu meinem ePortfolio';
+
+$string['overview:table:btn:delete'] = 'Neue Abgabe erlauben';
+$string['overview:table:btn:delete:help'] = 'Mit Klick auf "Neue Abgabe erlauben" wird die aktuelle Einreichung entfernt und die bisherige Bewertung gelöscht.
+Die Teilnehmer/innen erhalten die Möglichkeit, ihre Einreichung erneut durchzuführen, z. B. um eine korrigierte Version bereitzustellen.';
+
+// Grading page.
+$string['grading:navigation'] = 'Navigation zwischen Einreichungen';
+$string['grading:previous'] = 'Vorherige';
+$string['grading:next'] = 'Nächste';
+$string['grading:position'] = '{$a->position} von {$a->total}';
 
 // Grading form.
 $string['gradeform:header'] = 'Benotung & Feedback';
 $string['gradeform:grade'] = 'Benotung (in %)';
 $string['gradeform:grade_help'] = 'Benotung in Prozent angeben.';
+$string['gradeform:grade:error'] = 'Wert zwischen 0 und 100';
 $string['gradeform:feedbacktext'] = 'Feedback als Kommentar';
 $string['gradeform:feedbackfile'] = 'Feedback als Datei';
 $string['gradeform:gradeview'] = 'Benotung';
 $string['gradeform:grader'] = 'Bewertet durch';
 $string['gradeform:timegraded'] = 'Bewertet am';
 $string['gradeform:backbtn'] = 'Zurück zur Übersicht';
-$string['gradeform:savegrade'] = 'Bewertung abgeben';
+$string['gradeform:saveandnext'] = 'Speichern und nächste offene';
+$string['gradeform:save'] = 'Speichern';
 
 // Insert & Update grading.
-$string['grade:insert:success'] = 'Ihre Bewertung wurde erfolgreich gespeichert!';
-$string['grade:insert:error'] = 'Beim Speichern der Benotung ist ein Fehler aufgetreten! Bitte versuchen Sie es erneut!';
-$string['grade:update:success'] = 'Ihre Bewertung wurde erfolgreich aktualisiert!';
-$string['grade:update:error'] = 'Beim Aktualisieren der Benotung ist ein Fehler aufgetreten! Bitte versuchen Sie es erneut!';
-$string['grade:cancelled'] = 'Die Bewertung wurde abgebrochen!';
+$string['grade:insert:success'] = 'Ihre Bewertung wurde gespeichert.';
+$string['grade:insert:error'] = 'Beim Speichern der Bewertung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.';
+$string['grade:update:success'] = 'Ihre Bewertung wurde aktualisiert.';
+$string['grade:update:error'] = 'Beim Aktualisieren der Bewertung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.';
+$string['grade:cancelled'] = 'Die Bewertung wurde abgebrochen.';
+$string['grade:allgraded'] = 'Alle Einreichungen bewertet';
 
 // Message provider.
 $string['messageprovider:grading'] = 'Mitteilung über neue Bewertungen für ePortfolio';
@@ -149,12 +195,11 @@ $string['message:gradingduedate:subject'] = 'Erinnerung zur Bewertung in der Akt
 $string['message:gradingduedate:contexturlname'] = 'Aktivität ePortfolio Bewertung anzeigen';
 
 // Delete shared ePortfolio.
-$string['delete:header'] = 'Neue Freigabe erlauben?';
-$string['delete:confirm'] = 'Löschen bestätigen';
-$string['delete:checkconfirm'] = '<b>Möchten Sie für die ausgewählte Datei wirklich eine neue Freigabe erlauben?</b><br><br>
-<b>Die eingereichte Datei und bestehende Bewertungen werden gelöscht!</b>';
-$string['delete:success'] = 'Datei wurde erfolgreich gelöscht!';
-$string['delete:error'] = 'Beim Löschen der Datei ist ein Fehler aufgetreten! Bitte versuchen Sie es erneut!';
+$string['delete:header'] = 'Neue Abgabe erlauben?';
+$string['delete:checkconfirm'] = 'Möchten Sie für diese Datei wirklich eine neue Abgabe erlauben?
+Die eingereichte Datei und eine bestehende Bewertung werden gelöscht.';
+$string['delete:success'] = 'Die Einreichung wurde entfernt. Die Teilnehmerin oder der Teilnehmer kann erneut einreichen.';
+$string['delete:error'] = 'Beim Entfernen der Einreichung ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.';
 
 // Events.
 $string['event:eportfolio:deleted:name'] = 'ePortfolio aus Bewertung gelöscht';
