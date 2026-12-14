@@ -1,0 +1,90 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_eportfolio/submission_header
+
+    Head of the grading page of a submission: link back to the overview, participant, date of submission,
+    status, title and (for graders) the links to the previous and next submission.
+    Used by mod_eportfolio/grade_eportfolio and mod_eportfolio/view_eportfolio.
+
+    Classes required for JS:
+    * none
+
+    Data attributes required for JS:
+    * none
+
+    Context variables required for this template:
+    * backurl - URL of the overview
+    * userpicture - HTML of the user picture (decorative)
+    * userfullname - name of the participant
+    * timeiso, timeformatted - date of submission
+    * isgraded - true, if the submission has a grade
+    * title - title of the submission
+    * navigation - false or {prevurl, nexturl, positiontext}
+
+    Example context (json):
+    {
+        "backurl": "https://moodle.example.com/mod/eportfolio/view.php?id=42",
+        "userpicture": "",
+        "userfullname": "Anna Example",
+        "timeiso": "2025-12-06T05:46:40Z",
+        "timeformatted": "06/12/25",
+        "isgraded": false,
+        "title": "Learning journal",
+        "navigation": {
+            "prevurl": "https://moodle.example.com/mod/eportfolio/grade.php?id=42&eportid=6",
+            "nexturl": "",
+            "positiontext": "3 of 3"
+        }
+    }
+}}
+<a href="{{backurl}}" class="btn btn-link epf-detail__back">{{#pix}}t/left, core{{/pix}}{{#str}}gradeform:backbtn, mod_eportfolio{{/str}}</a>
+
+<div class="epf-detail__head epf-grading__head">
+    <div class="epf-grading__summary">
+        <p class="epf-grading__meta">
+            <span class="epf-person"><span class="epf-person__picture" aria-hidden="true">{{{userpicture}}}</span><span class="epf-person__name">{{userfullname}}</span></span>
+            <span class="epf-grading__date">
+                {{#str}}submissions:col:submitted, mod_eportfolio{{/str}}{{#str}}labelsep, langconfig{{/str}}<time datetime="{{timeiso}}">{{timeformatted}}</time>
+            </span>
+            {{#isgraded}}
+                <span class="badge rounded-pill text-bg-success epf-badge">{{#pix}}i/checked, core{{/pix}}{{#str}}status:graded, mod_eportfolio{{/str}}</span>
+            {{/isgraded}}
+            {{^isgraded}}
+                <span class="badge rounded-pill text-bg-warning epf-badge">{{#pix}}i/duration, core{{/pix}}{{#str}}status:open, mod_eportfolio{{/str}}</span>
+            {{/isgraded}}
+        </p>
+        <h2 class="epf-grading__title">{{title}}</h2>
+    </div>
+    {{#navigation}}
+        <nav class="epf-pager" aria-label="{{#str}}grading:navigation, mod_eportfolio{{/str}}">
+            {{#prevurl}}
+                <a href="{{prevurl}}" class="btn btn-outline-secondary btn-sm" rel="prev">{{#pix}}i/previous, core{{/pix}}{{#str}}grading:previous, mod_eportfolio{{/str}}</a>
+            {{/prevurl}}
+            {{^prevurl}}
+                <span class="btn btn-outline-secondary btn-sm disabled" aria-disabled="true">{{#pix}}i/previous, core{{/pix}}{{#str}}grading:previous, mod_eportfolio{{/str}}</span>
+            {{/prevurl}}
+            <span class="epf-pager__position">{{positiontext}}</span>
+            {{#nexturl}}
+                <a href="{{nexturl}}" class="btn btn-outline-secondary btn-sm" rel="next">{{#str}}grading:next, mod_eportfolio{{/str}}{{#pix}}i/next, core{{/pix}}</a>
+            {{/nexturl}}
+            {{^nexturl}}
+                <span class="btn btn-outline-secondary btn-sm disabled" aria-disabled="true">{{#str}}grading:next, mod_eportfolio{{/str}}{{#pix}}i/next, core{{/pix}}</span>
+            {{/nexturl}}
+        </nav>
+    {{/navigation}}
+</div>

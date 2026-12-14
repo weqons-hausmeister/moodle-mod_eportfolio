@@ -147,7 +147,6 @@ $string['gradeform:timegraded'] = 'Graded on';
 $string['gradeform:backbtn'] = 'Back to overview';
 $string['gradeform:saveandnext'] = 'Save and next open';
 $string['gradeform:save'] = 'Save';
-$string['gradeform:savegrade'] = 'Save grade';
 
 // Insert & Update grading.
 $string['grade:insert:success'] = 'Your grading has been saved.';

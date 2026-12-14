@@ -15,6 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
+ * Grading form with feedback as file.
  *
  * @package     mod_eportfolio
  * @copyright   2025 weQon UG {@link https://weqon.net}
@@ -23,13 +24,13 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once("$CFG->libdir/formslib.php");
+require_once(__DIR__ . '/grade_form_base.php');
 require_once($CFG->dirroot . "/mod/eportfolio/locallib.php");
 
 /**
  * Viewing the grade form.
  */
-class grade_form_feedback_file extends moodleform {
+class grade_form_feedback_file extends grade_form_base {
 
     /**
      * Building the form.
@@ -42,33 +43,13 @@ class grade_form_feedback_file extends moodleform {
 
         $customdata = $this->_customdata;
 
-        $mform->addElement('hidden', 'eportid', $this->_customdata['eportid']);
-        $mform->setType('eportid', PARAM_INT);
-        $mform->addElement('hidden', 'userid', $this->_customdata['userid']);
-        $mform->setType('userid', PARAM_INT);
-        $mform->addElement('hidden', 'cmid', $this->_customdata['cmid']);
-        $mform->setType('cmid', PARAM_INT);
-        $mform->addElement('hidden', 'fileidcontext', $this->_customdata['fileidcontext']);
-        $mform->setType('fileidcontext', PARAM_INT);
-        $mform->addElement('hidden', 'courseid', $this->_customdata['courseid']);
-        $mform->setType('courseid', PARAM_INT);
-
-        $mform->addElement('html', '<h3>' . get_string('gradeform:header', 'mod_eportfolio') . '</h3><br>');
-
-        $mform->addElement('text', 'grade', get_string('gradeform:grade', 'mod_eportfolio'), ['size' => '3']);
-        $mform->setType('grade', PARAM_INT);
-        $mform->addHelpButton('grade', 'gradeform:grade', 'mod_eportfolio');
+        $this->add_grade_elements();
 
         $mform->addElement('filemanager', 'feedbackfile', get_string('gradeform:feedbackfile', 'mod_eportfolio'), null,
                 $customdata['filemanageropts']);
         $mform->setDefault('feedbackfile', $customdata['feedbackfile']);
 
-        $mform->addElement('html', '<hr><hr>');
-
-        $buttonarray = [];
-        $buttonarray[] = $mform->createElement('submit', 'save', get_string('gradeform:savegrade', 'mod_eportfolio'));
-        $buttonarray[] = $mform->createElement('cancel');
-        $mform->addGroup($buttonarray, 'buttonar', '', ' ', false);
+        $this->add_grade_buttons();
     }
 
 }

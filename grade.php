@@ -23,16 +23,13 @@
  */
 
 require(__DIR__ . '/../../config.php');
-require_once('locallib.php');
-require_once('classes/forms/grade_form_feedback_text.php');
-require_once('classes/forms/grade_form_feedback_file.php');
+require_once(__DIR__ . '/locallib.php');
+require_once(__DIR__ . '/classes/forms/grade_form_feedback_text.php');
+require_once(__DIR__ . '/classes/forms/grade_form_feedback_file.php');
 
 // Course module id.
 $id = optional_param('id', 0, PARAM_INT);
 $eportid = required_param('eportid', PARAM_INT);
-
-$action = optional_param('action', 0, PARAM_ALPHA);
-$page = optional_param('page', 0, PARAM_INT);
 
 $cm = get_coursemodule_from_id('eportfolio', $id, 0, false, MUST_EXIST);
 $course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
@@ -44,10 +41,11 @@ require_login($course, true, $cm);
 $modulecontext = context_module::instance($cm->id);
 require_capability('mod/eportfolio:view', $modulecontext);
 
+$overviewurl = new moodle_url('/mod/eportfolio/view.php', ['id' => $cm->id]);
+
 // The submission must have been shared for grading in exactly this activity.
 if ($eport->shareoption !== 'grade' || (int) $eport->cmid !== (int) $cm->id || (int) $eport->courseid !== (int) $course->id) {
-    redirect(new moodle_url('/mod/eportfolio/view.php', ['id' => $cm->id]),
-            get_string('error:submission:wrongactivity', 'mod_eportfolio'),
+    redirect($overviewurl, get_string('error:submission:wrongactivity', 'mod_eportfolio'),
             null, \core\output\notification::NOTIFY_ERROR);
 }
 
@@ -58,19 +56,9 @@ if (!$isgrader && (int) $eport->usermodified !== (int) $USER->id) {
     throw new required_capability_exception($modulecontext, 'mod/eportfolio:grade_eport', 'nopermissions', '');
 }
 
-$params = [
-        'id' => $cm->id,
-];
+$gradeurl = new moodle_url('/mod/eportfolio/grade.php', ['id' => $cm->id, 'eportid' => $eport->id]);
 
-if (!empty($page)) {
-    $params['page'] = $page;
-}
-
-$url = new moodle_url('/mod/eportfolio/view.php', $params);
-
-$filemaxbytes = mod_eportfolio_get_upload_max_file_size();
-
-$PAGE->set_url($url);
+$PAGE->set_url($gradeurl);
 $PAGE->set_title(format_string($moduleinstance->name));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_context($modulecontext);
@@ -78,15 +66,29 @@ $PAGE->set_context($modulecontext);
 // Check if this course is marked as eportfolio course.
 if (!mod_eportfolio_check_current_eportfolio_course($course->id)) {
     // This course is not marked as ePortfolio course.
-    $data = new stdClass();
-
     echo $OUTPUT->header();
-    echo $OUTPUT->render_from_template('mod_eportfolio/noeportfolio_course', $data);
+    echo mod_eportfolio_render_noeportfolio_course($course);
     echo $OUTPUT->footer();
     die();
 }
 
-// Check, if teacher or student is accessing this page.
+$fs = get_file_storage();
+$file = $fs->get_file_by_id($eport->fileidcontext);
+
+// Title of the submission: title of the share, title of the H5P content or file name.
+$title = $eport->title;
+if (empty($title)) {
+    $title = mod_eportfolio_get_h5p_title($eport->fileidcontext);
+}
+if (empty($title) && $file) {
+    $title = $file->get_filename();
+}
+$title = (string) $title;
+
+// Check, if a grade exists.
+$gradeexists = $DB->get_record('eportfolio_grade',
+        ['userid' => $eport->usermodified, 'fileidcontext' => $eport->fileidcontext, 'cmid' => $cm->id], '*', IGNORE_MULTIPLE);
+
 if ($isgrader) {
 
     $customdata = [
@@ -97,31 +99,20 @@ if ($isgrader) {
             'courseid' => $course->id,
     ];
 
-    // Check, if a grade exists.
-    $gradeexists = $DB->get_record('eportfolio_grade',
-            ['userid' => $eport->usermodified, 'fileidcontext' => $eport->fileidcontext, 'cmid' => $cm->id]);
-
     $setdata = [];
 
     if (!empty($gradeexists)) {
+        $setdata['grade'] = $gradeexists->grade;
         if ($moduleinstance->feedbacktype == 0) {
-            $setdata = [
-                    'grade' => $gradeexists->grade,
-                    'feedbacktext' => $gradeexists->feedbacktext,
-            ];
-        } else if ($moduleinstance->feedbacktype == 1) {
-            $setdata = [
-                    'grade' => $gradeexists->grade,
-                    'feedbackfileid' => $gradeexists->feedbackfileid,
-            ];
+            $setdata['feedbacktext'] = $gradeexists->feedbacktext;
         }
     }
 
-    $gradeurl = new moodle_url('/mod/eportfolio/grade.php', ['id' => $cm->id, 'eportid' => $eport->id, 'page' => $page]);
+    $filemanageropts = [];
 
-    if ($moduleinstance->feedbacktype == 0) {
-        $mform = new grade_form_feedback_text($gradeurl->out(false), $customdata);
-    } else if ($moduleinstance->feedbacktype == 1) {
+    if ($moduleinstance->feedbacktype == 1) {
+        $filemaxbytes = mod_eportfolio_get_upload_max_file_size();
+
         // ToDo: Make this configurable.
         $filemanageropts = [
                 'subdirs' => 0,
@@ -141,20 +132,19 @@ if ($isgrader) {
         $customdata['filemanageropts'] = $filemanageropts;
         $customdata['feedbackfile'] = $draftid;
         $mform = new grade_form_feedback_file($gradeurl->out(false), $customdata);
+    } else {
+        $mform = new grade_form_feedback_text($gradeurl->out(false), $customdata);
     }
 
     $mform->set_data($setdata);
 
-    if ($formdata = $mform->is_cancelled()) {
-        // Add cancelled text.
-        redirect(new moodle_url('/mod/eportfolio/view.php', ['id' => $cm->id, 'page' => $page]),
-                get_string('grade:cancelled', 'mod_eportfolio'),
+    if ($mform->is_cancelled()) {
+        redirect($overviewurl, get_string('grade:cancelled', 'mod_eportfolio'),
                 null, \core\output\notification::NOTIFY_WARNING);
     } else if ($formdata = $mform->get_data()) {
 
-        $data = new stdClass();
-
         // Never trust the hidden form fields, they could point to another activity or user.
+        $data = new stdClass();
         $data->shareid = $eport->id;
         $data->instance = $moduleinstance->id;
         $data->fileidcontext = $eport->fileidcontext;
@@ -162,287 +152,67 @@ if ($isgrader) {
         $data->cmid = $cm->id;
         $data->userid = $eport->usermodified;
         $data->graderid = $USER->id;
-        $data->grade = $formdata->grade;
+        $data->grade = (int) $formdata->grade;
         $data->usermodified = $USER->id;
+        $data->feedbacktext = '';
+        $data->feedbackfileid = 0;
 
-        if ($moduleinstance->feedbacktype == 0) {
-            $data->feedbacktext = $formdata->feedbacktext;
-            $data->feedbackfileid = 0;
-
-        } else if ($moduleinstance->feedbacktype == 1) {
-            $data->feedbacktext = '';
-            $data->feedbackfileid = 0;
-
-            $draftid = $formdata->feedbackfile;
-            file_save_draft_area_files($draftid, $modulecontext->id, 'mod_eportfolio', 'feedbackfile',
+        if ($moduleinstance->feedbacktype == 1) {
+            file_save_draft_area_files($formdata->feedbackfile, $modulecontext->id, 'mod_eportfolio', 'feedbackfile',
                     $eport->id, $filemanageropts);
 
-            $fs = get_file_storage();
             $files = $fs->get_area_files($modulecontext->id, 'mod_eportfolio', 'feedbackfile',
                     $eport->id, 'id', false);
 
-            $file = reset($files);
+            $feedbackfile = reset($files);
 
-            if ($file) {
-                $data->feedbackfileid = $file->get_id();
+            if ($feedbackfile) {
+                $data->feedbackfileid = $feedbackfile->get_id();
             }
+        } else {
+            $data->feedbacktext = (string) $formdata->feedbacktext;
         }
 
         if (!empty($gradeexists)) {
-
             $data->id = $gradeexists->id;
             $data->timemodified = time();
-
-            if ($DB->update_record('eportfolio_grade', $data)) {
-
-                // Send message to inform user about new or updated grade.
-                $fs = get_file_storage();
-                $file = $fs->get_file_by_id($data->fileidcontext);
-
-                $filename = '';
-                if (!empty($file)) {
-                    $filename = $file->get_filename();
-                }
-
-                $h5pfilename = mod_eportfolio_get_h5p_title($data->fileidcontext);
-
-                if (!empty($eport->title)) {
-                    $filename = $eport->title;
-                } else if (!empty($h5pfilename)) {
-                    $filename = $h5pfilename;
-                }
-
-                // Prepare task data.
-                $task = new \mod_eportfolio\task\send_messages();
-
-                $taskdata = new stdClass();
-
-                $taskdata->courseid = $data->courseid;
-                $taskdata->cmid = $data->cmid;
-                $taskdata->userfrom = $data->graderid;
-                $taskdata->userto = $data->userid;
-                $taskdata->filename = $filename;
-                $taskdata->fileid = $data->fileidcontext;
-
-                $task->set_custom_data($taskdata);
-
-                // Queue the task.
-                \core\task\manager::queue_adhoc_task($task);
-
-                $event = \mod_eportfolio\event\grading_updated::create([
-                        'objectid' => $moduleinstance->id,
-                        'context' => $modulecontext,
-                        'other' => [
-                                'description' => get_string('event:eportfolio:updatedgrade', 'mod_eportfolio',
-                                        ['userid' => $USER->id, 'filename' => $filename,
-                                                'fileidcontext' => $eport->fileidcontext]),
-                        ],
-                ]);
-                $event->add_record_snapshot('course', $course);
-                $event->add_record_snapshot('eportfolio', $moduleinstance);
-                $event->trigger();
-
-                redirect(new moodle_url('/mod/eportfolio/view.php', ['id' => $cm->id, 'page' => $page]),
-                        get_string('grade:update:success', 'mod_eportfolio'),
-                        null, \core\output\notification::NOTIFY_SUCCESS);
-
-            } else {
-
-                redirect(new moodle_url('/mod/eportfolio/view.php', ['id' => $cm->id, 'page' => $page]),
-                        get_string('grade:update:error', 'mod_eportfolio'),
-                        null, \core\output\notification::NOTIFY_ERROR);
-
-            }
-
+            $success = $DB->update_record('eportfolio_grade', $data);
+            $successstring = 'grade:update:success';
+            $errorstring = 'grade:update:error';
         } else {
-
             $data->timecreated = time();
-
-            if ($DB->insert_record('eportfolio_grade', $data)) {
-
-                // Send message to inform user about new or updated grade.
-                $fs = get_file_storage();
-                $file = $fs->get_file_by_id($data->fileidcontext);
-
-                $filename = '';
-                if (!empty($file)) {
-                    $filename = $file->get_filename();
-                }
-
-                $h5pfilename = mod_eportfolio_get_h5p_title($data->fileidcontext);
-
-                if (!empty($eport->title)) {
-                    $filename = $eport->title;
-                } else if (!empty($h5pfilename)) {
-                    $filename = $h5pfilename;
-                }
-
-                // Prepare task data.
-                $task = new \mod_eportfolio\task\send_messages();
-
-                $taskdata = new stdClass();
-
-                $taskdata->courseid = $data->courseid;
-                $taskdata->cmid = $data->cmid;
-                $taskdata->userfrom = $data->graderid;
-                $taskdata->userto = $data->userid;
-                $taskdata->filename = $filename;
-                $taskdata->fileid = $data->fileidcontext;
-
-                $task->set_custom_data($taskdata);
-
-                // Queue the task.
-                \core\task\manager::queue_adhoc_task($task);
-
-                $event = \mod_eportfolio\event\grading_updated::create([
-                        'objectid' => $moduleinstance->id,
-                        'context' => $modulecontext,
-                        'other' => [
-                                'description' => get_string('event:eportfolio:updatedgrade', 'mod_eportfolio',
-                                        ['userid' => $USER->id, 'filename' => $filename,
-                                                'fileidcontext' => $eport->fileidcontext]),
-                        ],
-                ]);
-                $event->add_record_snapshot('course', $course);
-                $event->add_record_snapshot('eportfolio', $moduleinstance);
-                $event->trigger();
-
-                redirect(new moodle_url('/mod/eportfolio/view.php', ['id' => $cm->id, 'page' => $page]),
-                        get_string('grade:insert:success', 'mod_eportfolio'),
-                        null, \core\output\notification::NOTIFY_SUCCESS);
-
-            } else {
-
-                redirect(new moodle_url('/mod/eportfolio/view.php', ['id' => $cm->id, 'page' => $page]),
-                        get_string('grade:insert:error', 'mod_eportfolio'),
-                        null, \core\output\notification::NOTIFY_ERROR);
-
-            }
-
+            $success = (bool) $DB->insert_record('eportfolio_grade', $data);
+            $successstring = 'grade:insert:success';
+            $errorstring = 'grade:insert:error';
         }
 
-    } else {
-
-        // Convert display options to a valid object.
-        $factory = new \core_h5p\factory();
-        $core = $factory->get_core();
-        $config = core_h5p\helper::decode_display_options($core, $modulecontext->id);
-
-        $fs = get_file_storage();
-        $file = $fs->get_file_by_id($eport->fileidcontext);
-
-        if (!empty($file)) {
-
-            $fileurl = moodle_url::make_pluginfile_url($file->get_contextid(), $file->get_component(),
-                    $file->get_filearea(), $file->get_itemid(), $file->get_filepath(),
-                    $file->get_filename(), false);
-
-            // Get the user who shared the ePortfolio for grading.
-            $user = $DB->get_record('user', ['id' => $eport->usermodified]);
-
-            $data = new stdClass();
-
-            $data->userfullname = fullname($user);
-            $data->title = (!empty($eport->title)) ? $eport->title : mod_eportfolio_get_h5p_title($eport->fileidcontext);
-            $data->backurl = $url->out(false);
-            $data->backurlstring = get_string('gradeform:backbtn', 'mod_eportfolio');
-            $data->timecreated = date('d.m.Y', $eport->timecreated);
-            $data->h5pplayer = \core_h5p\player::display($fileurl, $config, false, 'mod_eportfolio', false);
-            $data->gradeform = $mform->render();
-
-            $event = \mod_eportfolio\event\grading_viewed::create([
-                    'objectid' => $moduleinstance->id,
-                    'context' => $modulecontext,
-                    'other' => [
-                            'description' => get_string('event:eportfolio:viewgrading', 'mod_eportfolio',
-                                    ['userid' => $USER->id, 'filename' => $data->title,
-                                            'fileidcontext' => $eport->fileidcontext]),
-                    ],
-            ]);
-            $event->add_record_snapshot('course', $course);
-            $event->add_record_snapshot('eportfolio', $moduleinstance);
-            $event->trigger();
-
-            echo $OUTPUT->header();
-            echo $OUTPUT->render_from_template('mod_eportfolio/grade_eportfolio', $data);
-            echo $OUTPUT->footer();
+        if (!$success) {
+            redirect($overviewurl, get_string($errorstring, 'mod_eportfolio'),
+                    null, \core\output\notification::NOTIFY_ERROR);
         }
 
-    }
+        // Send message to inform user about new or updated grade.
+        $task = new \mod_eportfolio\task\send_messages();
 
-} else {
-    // User is directly accessing the grade results.
+        $taskdata = new stdClass();
+        $taskdata->courseid = $data->courseid;
+        $taskdata->cmid = $data->cmid;
+        $taskdata->userfrom = $data->graderid;
+        $taskdata->userto = $data->userid;
+        $taskdata->filename = $title;
+        $taskdata->fileid = $data->fileidcontext;
 
-    // Convert display options to a valid object.
-    $factory = new \core_h5p\factory();
-    $core = $factory->get_core();
-    $config = core_h5p\helper::decode_display_options($core, $modulecontext->id);
+        $task->set_custom_data($taskdata);
 
-    $fs = get_file_storage();
-    $file = $fs->get_file_by_id($eport->fileidcontext);
+        // Queue the task.
+        \core\task\manager::queue_adhoc_task($task);
 
-    if (!empty($file)) {
-
-        $fileurl = moodle_url::make_pluginfile_url($file->get_contextid(), $file->get_component(),
-                $file->get_filearea(), $file->get_itemid(), $file->get_filepath(),
-                $file->get_filename(), false);
-
-        // Get the user who shared the ePortfolio for grading.
-        $user = $DB->get_record('user', ['id' => $eport->usermodified]);
-
-        $data = new stdClass();
-
-        $data->userfullname = fullname($user);
-        $data->title = (!empty($eport->title)) ? $eport->title : mod_eportfolio_get_h5p_title($eport->fileidcontext);
-        $data->backurl = $url->out(false);
-        $data->backurlstring = get_string('gradeform:backbtn', 'mod_eportfolio');
-        $data->timecreated = date('d.m.Y', $eport->timecreated);
-        $data->h5pplayer = \core_h5p\player::display($fileurl, $config, false, 'mod_eportfolio', false);
-
-        $params = [
-                'courseid' => $eport->courseid,
-                'cmid' => $eport->cmid,
-                'fileidcontext' => $eport->fileidcontext,
-        ];
-
-        $getgrade = $DB->get_record('eportfolio_grade', $params);
-
-        $data->grade = './.';
-        $data->grader = './.';
-
-        if (!empty($getgrade->graderid)) {
-            $grader = $DB->get_record('user', ['id' => $getgrade->graderid]);
-
-            $data->grade = $getgrade->grade . ' %';
-            $data->grader = fullname($grader);
-            $data->dategraded = (!empty($getgrade->timemodified)) ? date('d.m.Y - H:i', $getgrade->timemodified) :
-                    date('d.m.Y - H:i', $getgrade->timecreated);
-
-            // Check if we have feedback as comment or file.
-            if ($moduleinstance->feedbacktype == 0) {
-                $data->gradetext = format_text($getgrade->feedbacktext);
-
-            } else if ($moduleinstance->feedbacktype == 1) {
-
-                $fs = get_file_storage();
-                $feedbackfile = $fs->get_file_by_id($getgrade->feedbackfileid);
-
-                $feedbackfileurl = moodle_url::make_pluginfile_url($feedbackfile->get_contextid(), $feedbackfile->get_component(),
-                        $feedbackfile->get_filearea(), $feedbackfile->get_itemid(), $feedbackfile->get_filepath(),
-                        $feedbackfile->get_filename(), false);
-
-                $data->gradefile = $feedbackfileurl->out(false);
-                $data->gradefilename = $feedbackfile->get_filename();
-            }
-
-        }
-
-        $event = \mod_eportfolio\event\grading_viewed::create([
+        $event = \mod_eportfolio\event\grading_updated::create([
                 'objectid' => $moduleinstance->id,
                 'context' => $modulecontext,
                 'other' => [
-                        'description' => get_string('event:eportfolio:viewgrading', 'mod_eportfolio',
-                                ['userid' => $USER->id, 'filename' => $data->title,
+                        'description' => get_string('event:eportfolio:updatedgrade', 'mod_eportfolio',
+                                ['userid' => $USER->id, 'filename' => $title,
                                         'fileidcontext' => $eport->fileidcontext]),
                 ],
         ]);
@@ -450,13 +220,81 @@ if ($isgrader) {
         $event->add_record_snapshot('eportfolio', $moduleinstance);
         $event->trigger();
 
-        echo $OUTPUT->header();
-        echo $OUTPUT->render_from_template('mod_eportfolio/view_eportfolio', $data);
-        echo $OUTPUT->footer();
-    } else {
-        $data = new stdClass();
-        echo $OUTPUT->header();
-        echo $OUTPUT->render_from_template('mod_eportfolio/noeportfolio_file_found', $data);
-        echo $OUTPUT->footer();
+        if (!empty($formdata->saveandnext)) {
+            // Continue with the next submission without grade, in the order of the overview.
+            $navigation = mod_eportfolio_get_submission_navigation($cm, $eport->id);
+
+            if ($navigation && $navigation->nextopenurl) {
+                redirect(new moodle_url($navigation->nextopenurl), get_string($successstring, 'mod_eportfolio'),
+                        null, \core\output\notification::NOTIFY_SUCCESS);
+            }
+
+            redirect($overviewurl, get_string('grade:allgraded', 'mod_eportfolio'),
+                    null, \core\output\notification::NOTIFY_SUCCESS);
+        }
+
+        redirect($overviewurl, get_string($successstring, 'mod_eportfolio'),
+                null, \core\output\notification::NOTIFY_SUCCESS);
     }
+
+    $data = mod_eportfolio_export_submission_header($cm, $course, $eport, $title, !empty($gradeexists), true);
+    $data['h5pplayer'] = mod_eportfolio_render_h5p_player($file, $modulecontext);
+    $data['gradeform'] = $mform->render();
+
+    $template = 'mod_eportfolio/grade_eportfolio';
+
+} else {
+    // The owner is viewing the grade of the own submission.
+    $data = mod_eportfolio_export_submission_header($cm, $course, $eport, $title, !empty($gradeexists), false);
+    $data['h5pplayer'] = mod_eportfolio_render_h5p_player($file, $modulecontext);
+    $data['grade'] = '';
+    $data['grader'] = '';
+    $data['dategraded'] = '';
+    $data['dategradediso'] = '';
+    $data['gradetext'] = '';
+    $data['gradefile'] = '';
+    $data['gradefilename'] = '';
+
+    if (!empty($gradeexists)) {
+        $graders = mod_eportfolio_get_users([$gradeexists->graderid]);
+        $grader = $graders[$gradeexists->graderid] ?? null;
+        $timegraded = !empty($gradeexists->timemodified) ? $gradeexists->timemodified : $gradeexists->timecreated;
+
+        $data['grade'] = get_string('grade:percent', 'mod_eportfolio', (int) $gradeexists->grade);
+        $data['grader'] = $grader ? fullname($grader) : get_string('unknownuser');
+        $data['dategraded'] = userdate($timegraded, get_string('strftimedatetimeshort', 'langconfig'));
+        $data['dategradediso'] = mod_eportfolio_iso_date((int) $timegraded);
+
+        // Check if we have feedback as comment or file.
+        if ($moduleinstance->feedbacktype == 0) {
+            if (trim((string) $gradeexists->feedbacktext) !== '') {
+                $data['gradetext'] = format_text($gradeexists->feedbacktext, FORMAT_MOODLE, ['context' => $modulecontext]);
+            }
+        } else if ($moduleinstance->feedbacktype == 1) {
+            $feedbackfile = mod_eportfolio_get_feedback_file($gradeexists->feedbackfileid, $modulecontext);
+            if ($feedbackfile) {
+                $data['gradefile'] = $feedbackfile->url;
+                $data['gradefilename'] = $feedbackfile->filename;
+            }
+        }
+    }
+
+    $template = 'mod_eportfolio/view_eportfolio';
 }
+
+$event = \mod_eportfolio\event\grading_viewed::create([
+        'objectid' => $moduleinstance->id,
+        'context' => $modulecontext,
+        'other' => [
+                'description' => get_string('event:eportfolio:viewgrading', 'mod_eportfolio',
+                        ['userid' => $USER->id, 'filename' => $title,
+                                'fileidcontext' => $eport->fileidcontext]),
+        ],
+]);
+$event->add_record_snapshot('course', $course);
+$event->add_record_snapshot('eportfolio', $moduleinstance);
+$event->trigger();
+
+echo $OUTPUT->header();
+echo $OUTPUT->render_from_template($template, $data);
+echo $OUTPUT->footer();

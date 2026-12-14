@@ -11,13 +11,15 @@
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
     GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public Licensebllsdsadfasfd
+    You should have received a copy of the GNU General Public License
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
     @template mod_eportfolio/grade_eportfolio
 
-    Template purpose and description.
+    Grading page for graders: head with participant and navigation, the H5P player of the submission and
+    the grading form. From xl the player uses eight columns and the sticky grading panel four; below, the panel
+    follows the player.
 
     Classes required for JS:
     * none
@@ -26,35 +28,47 @@
     * none
 
     Context variables required for this template:
-    * none
+    * see mod_eportfolio/submission_header
+    * h5pplayer - HTML of the H5P player, empty if the file does not exist anymore
+    * gradeform - HTML of the grading form
 
     Example context (json):
     {
+        "backurl": "https://moodle.example.com/mod/eportfolio/view.php?id=42",
+        "userpicture": "",
+        "userfullname": "Anna Example",
+        "timeiso": "2025-12-06T05:46:40Z",
+        "timeformatted": "06/12/25",
+        "isgraded": false,
+        "title": "Learning journal",
+        "navigation": {
+            "prevurl": "https://moodle.example.com/mod/eportfolio/grade.php?id=42&eportid=6",
+            "nexturl": "https://moodle.example.com/mod/eportfolio/grade.php?id=42&eportid=8",
+            "positiontext": "2 of 3"
+        },
+        "h5pplayer": "<iframe title=\"Learning journal\" src=\"about:blank\"></iframe>",
+        "gradeform": "<form><input type=\"number\" name=\"grade\"></form>"
     }
 }}
+<div class="epf-grading">
+    {{> mod_eportfolio/submission_header }}
 
-<div class="row">
-    <div class="col activity-header">
-        <p class="pt-3">
-            <a href="{{backurl}}" class="btn btn-primary me-3" title="{{backurlstring}}">{{#pix}} i/return {{/pix}} {{backurlstring}}</a>
-            <b>{{#str}}view:eportfolio:sharedby, local_eportfolio{{/str}}:</b> {{userfullname}} |
-            <b>{{#str}}view:eportfolio:timecreated, local_eportfolio{{/str}}:</b> {{timecreated}}
-        </p>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col">
-        <h3>{{title}}</h3>
-        <hr>
-    </div>
-</div>
-
-<div class="row pt-3">
-    <div class="col-8">
-        {{{h5pplayer}}}
-    </div>
-    <div class="col-4">
-        {{{gradeform}}}
+    <div class="row g-4">
+        <div class="col-12 col-xl-8">
+            <div class="epf-player">
+                {{#h5pplayer}}
+                    {{{h5pplayer}}}
+                {{/h5pplayer}}
+                {{^h5pplayer}}
+                    <div class="alert alert-warning">{{#str}}error:noeportfolio:file:found, mod_eportfolio{{/str}}</div>
+                {{/h5pplayer}}
+            </div>
+        </div>
+        <div class="col-12 col-xl-4">
+            <section class="epf-panel epf-grading__panel" aria-labelledby="epf-grading-panel-{{uniqid}}">
+                <h3 class="epf-panel__title" id="epf-grading-panel-{{uniqid}}">{{#str}}gradeform:header, mod_eportfolio{{/str}}</h3>
+                {{{gradeform}}}
+            </section>
+        </div>
     </div>
 </div>
