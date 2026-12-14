@@ -192,10 +192,18 @@ function eportfolio_delete_instance($id) {
  * @param bool $forcedownload whether or not force download
  * @param array $options additional options affecting the file serving
  * @return bool false if file not found, does not return if found - justsend the file
- * @package  local_adleteh5ppool
+ * @package  mod_eportfolio
  * @category files
  */
 function eportfolio_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    global $DB, $USER;
+
+    if ($context->contextlevel != CONTEXT_MODULE) {
+        return false;
+    }
+
+    require_course_login($course, true, $cm);
+    require_capability('mod/eportfolio:view', $context);
 
     $relativepath = implode('/', $args);
     $fullpath = '/' . $context->id . '/mod_eportfolio/' . $filearea . '/' . $relativepath;
@@ -205,6 +213,23 @@ function eportfolio_pluginfile($course, $cm, $context, $filearea, $args, $forced
 
     if (!$file || $file->is_directory()) {
         return false;
+    }
+
+    // Submissions and feedback files: only graders and the owner of the submission.
+    if (!has_capability('mod/eportfolio:grade_eport', $context)) {
+        if ($filearea === 'eportfolio') {
+            $ownerid = $DB->get_field('local_eportfolio_share', 'usermodified',
+                    ['fileidcontext' => $file->get_id(), 'cmid' => $cm->id, 'shareoption' => 'grade'], IGNORE_MULTIPLE);
+        } else if ($filearea === 'feedbackfile') {
+            $ownerid = $DB->get_field('local_eportfolio_share', 'usermodified',
+                    ['id' => $file->get_itemid(), 'cmid' => $cm->id, 'shareoption' => 'grade']);
+        } else {
+            $ownerid = false;
+        }
+
+        if ((int) $ownerid !== (int) $USER->id) {
+            return false;
+        }
     }
 
     send_stored_file($file, null, 0, true); // Download MUST be forced - security!

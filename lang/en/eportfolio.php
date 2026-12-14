@@ -74,6 +74,7 @@ $string['error:noeportfolios:found:student'] = 'You have not yet submitted an eP
 Open your ePortfolio and select one for grading.';
 $string['error:noeportfolios:found:student:link'] = 'View my ePortfolio';
 $string['error:noeportfolio:file:found'] = 'The requested file could not be found!';
+$string['error:submission:wrongactivity'] = 'The requested submission does not belong to this activity.';
 $string['error:missingcapability:actions'] =
         'You do not have the required capabilities to perform the selected action!';
 

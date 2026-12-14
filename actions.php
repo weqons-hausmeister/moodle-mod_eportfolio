@@ -69,8 +69,14 @@ $redirecturl = new moodle_url('/mod/eportfolio/view.php', ['id' => $id, 'page' =
 
 if ($action === 'delete') {
 
-    // First, get the record.
+    // First, get the record. It must have been shared for grading in exactly this activity.
     $eport = $DB->get_record('local_eportfolio_share', ['id' => $eportid]);
+
+    if (empty($eport) || $eport->shareoption !== 'grade' || (int) $eport->cmid !== (int) $cm->id
+            || (int) $eport->courseid !== (int) $course->id) {
+        redirect($redirecturl, get_string('error:submission:wrongactivity', 'mod_eportfolio'),
+                null, \core\output\notification::NOTIFY_ERROR);
+    }
 
     // Now delete the main file.
     $fs = get_file_storage();

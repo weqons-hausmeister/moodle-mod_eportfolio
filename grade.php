@@ -42,6 +42,21 @@ $eport = $DB->get_record('local_eportfolio_share', ['id' => $eportid], '*', MUST
 require_login($course, true, $cm);
 
 $modulecontext = context_module::instance($cm->id);
+require_capability('mod/eportfolio:view', $modulecontext);
+
+// The submission must have been shared for grading in exactly this activity.
+if ($eport->shareoption !== 'grade' || (int) $eport->cmid !== (int) $cm->id || (int) $eport->courseid !== (int) $course->id) {
+    redirect(new moodle_url('/mod/eportfolio/view.php', ['id' => $cm->id]),
+            get_string('error:submission:wrongactivity', 'mod_eportfolio'),
+            null, \core\output\notification::NOTIFY_ERROR);
+}
+
+$isgrader = has_capability('mod/eportfolio:grade_eport', $modulecontext) || is_siteadmin();
+
+// Without grading capability only the owner of the submission may see it.
+if (!$isgrader && (int) $eport->usermodified !== (int) $USER->id) {
+    throw new required_capability_exception($modulecontext, 'mod/eportfolio:grade_eport', 'nopermissions', '');
+}
 
 $params = [
         'id' => $cm->id,
@@ -68,10 +83,11 @@ if (!mod_eportfolio_check_current_eportfolio_course($course->id)) {
     echo $OUTPUT->header();
     echo $OUTPUT->render_from_template('mod_eportfolio/noeportfolio_course', $data);
     echo $OUTPUT->footer();
+    die();
 }
 
 // Check, if teacher or student is accessing this page.
-if (has_capability('mod/eportfolio:grade_eport', $modulecontext) || is_siteadmin()) {
+if ($isgrader) {
 
     $customdata = [
             'eportid' => $eport->id,
@@ -138,12 +154,13 @@ if (has_capability('mod/eportfolio:grade_eport', $modulecontext) || is_siteadmin
 
         $data = new stdClass();
 
-        $data->shareid = $formdata->eportid;
+        // Never trust the hidden form fields, they could point to another activity or user.
+        $data->shareid = $eport->id;
         $data->instance = $moduleinstance->id;
-        $data->fileidcontext = $formdata->fileidcontext;
-        $data->courseid = $formdata->courseid;
-        $data->cmid = $formdata->cmid;
-        $data->userid = $formdata->userid;
+        $data->fileidcontext = $eport->fileidcontext;
+        $data->courseid = $course->id;
+        $data->cmid = $cm->id;
+        $data->userid = $eport->usermodified;
         $data->graderid = $USER->id;
         $data->grade = $formdata->grade;
         $data->usermodified = $USER->id;
