@@ -25,10 +25,10 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_eportfolio';
-$plugin->release = '0.3.5';
-$plugin->version = 2026120600;
+$plugin->release = '0.4.0-experimental';
+$plugin->version = 2026121400;
 $plugin->requires = 2026100500; // Moodle 5.3 Stable.
 $plugin->maturity = MATURITY_STABLE;
 $plugin->dependencies = [
-        'local_eportfolio' => ANY_VERSION,
+        'local_eportfolio' => 2026121400,
 ];
