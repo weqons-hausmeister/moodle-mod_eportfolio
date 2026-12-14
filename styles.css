@@ -1,0 +1,364 @@
+/**
+ * Styles of mod_eportfolio.
+ *
+ * Uses the design tokens of local_eportfolio (--epf-*) with Bootstrap fallbacks, so the activity also looks fine
+ * without them. Accent colours are only used as fills, lines and dots, never as text colour.
+ */
+
+/* Submissions overview. */
+.path-mod-eportfolio .epf-submissions__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem var(--epf-gap, 1rem);
+    margin-bottom: 1rem;
+}
+
+.path-mod-eportfolio .epf-submissions__title {
+    margin: 0;
+}
+
+.path-mod-eportfolio .epf-progress {
+    display: flex;
+    flex: 0 1 22rem;
+    align-items: center;
+    gap: .75rem;
+    min-width: 14rem;
+}
+
+.path-mod-eportfolio .epf-progress__text {
+    flex: 0 0 auto;
+    font-size: .875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.path-mod-eportfolio .epf-progress .progress {
+    flex: 1 1 auto;
+    height: .625rem;
+    border-radius: 999px;
+    background-color: var(--epf-surface-muted, var(--bs-secondary-bg));
+    box-shadow: inset 0 0 0 1px var(--epf-border, var(--bs-border-color));
+}
+
+.path-mod-eportfolio .epf-progress .progress-bar {
+    border-radius: 999px;
+    background-color: var(--epf-accent, var(--bs-primary));
+    transition: width var(--epf-duration, 160ms) var(--epf-ease, ease);
+}
+
+/* The status chips are radio buttons: the selected chip is filled and bold, not only coloured. */
+.path-mod-eportfolio .epf-chipfilter .btn-check:checked + .btn {
+    font-weight: 600;
+}
+
+.path-mod-eportfolio .epf-submissions__tablewrap {
+    border: 1px solid var(--epf-border, var(--bs-border-color));
+    border-radius: var(--epf-radius, var(--bs-border-radius-lg));
+    background: var(--epf-surface, var(--bs-body-bg));
+}
+
+.path-mod-eportfolio .epf-submissions__table {
+    margin-bottom: 0;
+}
+
+.path-mod-eportfolio .epf-submissions__table thead th {
+    background: var(--epf-surface-muted, var(--bs-tertiary-bg));
+    font-size: .8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.path-mod-eportfolio .epf-submissions__table tbody tr:hover > * {
+    background-color: var(--epf-surface-muted, var(--bs-tertiary-bg));
+}
+
+.path-mod-eportfolio .epf-submissions__table tr[hidden] {
+    display: none;
+}
+
+.path-mod-eportfolio .epf-submissions__title-cell {
+    min-width: 10rem;
+    overflow-wrap: anywhere;
+}
+
+/* Sort buttons in the column headers (added by JavaScript). */
+.path-mod-eportfolio .epf-sortbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 1.5rem;
+    margin: -.25rem -.375rem;
+    padding: .25rem .375rem;
+    border: 0;
+    border-radius: var(--epf-radius-sm, var(--bs-border-radius));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+.path-mod-eportfolio .epf-sortbtn:hover {
+    background: var(--epf-accent-subtle, var(--bs-secondary-bg));
+}
+
+.path-mod-eportfolio .epf-sortbtn:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 .2rem var(--epf-accent-border, rgba(var(--bs-primary-rgb), .5));
+}
+
+.path-mod-eportfolio .epf-sortbtn__indicator {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    border-right: .3rem solid transparent;
+    border-left: .3rem solid transparent;
+    border-top: .35rem solid currentcolor;
+    opacity: .25;
+}
+
+.path-mod-eportfolio th[aria-sort] .epf-sortbtn__indicator {
+    opacity: 1;
+}
+
+.path-mod-eportfolio th[aria-sort="ascending"] .epf-sortbtn__indicator {
+    border-top: 0;
+    border-bottom: .35rem solid currentcolor;
+}
+
+.path-mod-eportfolio .epf-grade {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.path-mod-eportfolio .epf-grade__feedback {
+    margin-left: .35rem;
+    color: var(--bs-secondary-color);
+}
+
+.path-mod-eportfolio .epf-grade__feedback .icon {
+    margin: 0;
+}
+
+.path-mod-eportfolio .epf-submissions__actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .25rem;
+}
+
+.path-mod-eportfolio .epf-rowmenu__toggle {
+    min-width: 2rem;
+    min-height: 2rem;
+}
+
+.path-mod-eportfolio .epf-rowmenu__toggle .icon {
+    margin: 0;
+}
+
+.path-mod-eportfolio .epf-rowmenu__danger .icon {
+    margin-right: .5rem;
+}
+
+/* Without JavaScript the row menu cannot open: show its entry as plain link. */
+.path-mod-eportfolio .epf-submissions:not(.epf-js) .epf-rowmenu__toggle {
+    display: none;
+}
+
+.path-mod-eportfolio .epf-submissions:not(.epf-js) .epf-rowmenu .dropdown-menu {
+    position: static;
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.path-mod-eportfolio .epf-submissions:not(.epf-js) .epf-rowmenu .dropdown-item {
+    padding: .25rem .5rem;
+    white-space: nowrap;
+}
+
+/* Empty result: the reset button needs JavaScript, the reset link is the fallback. */
+.path-mod-eportfolio .epf-submissions:not(.epf-js) .epf-submissions__noresults .epf-empty__actions:has([data-epf-action="reset"]),
+.path-mod-eportfolio .epf-submissions.epf-js .epf-submissions__noresults .epf-empty__actions:has(> a) {
+    display: none;
+}
+
+/* Own submissions of participants. */
+.path-mod-eportfolio .epf-mysubmissions > .h4 {
+    margin-bottom: 1rem;
+}
+
+.path-mod-eportfolio .epf-mysubmission {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .75rem;
+    max-width: 48rem;
+}
+
+.path-mod-eportfolio .epf-mysubmission__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .75rem;
+}
+
+.path-mod-eportfolio .epf-mysubmission__head .epf-panel__title {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Facts as description list (own submission, grade panel). */
+.path-mod-eportfolio .epf-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+    gap: .75rem var(--epf-gap, 1rem);
+    width: 100%;
+    margin: 0;
+}
+
+.path-mod-eportfolio .epf-grading__panel .epf-facts {
+    grid-template-columns: 1fr;
+}
+
+.path-mod-eportfolio .epf-facts__item--block {
+    grid-column: 1 / -1;
+}
+
+.path-mod-eportfolio .epf-facts dt {
+    margin-bottom: .125rem;
+    color: var(--bs-secondary-color);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.path-mod-eportfolio .epf-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.path-mod-eportfolio .epf-feedback > :last-child {
+    margin-bottom: 0;
+}
+
+/* Feedback excerpt: three lines. */
+.path-mod-eportfolio .epf-feedback--excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.path-mod-eportfolio .epf-feedback--excerpt p {
+    margin: 0;
+}
+
+/* Grading page. */
+.path-mod-eportfolio .epf-grading__head {
+    align-items: flex-end;
+}
+
+.path-mod-eportfolio .epf-grading__summary {
+    min-width: 0;
+}
+
+.path-mod-eportfolio .epf-grading__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem 1rem;
+    margin: 0 0 .5rem;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+.path-mod-eportfolio .epf-grading__meta .epf-person__name {
+    color: var(--bs-body-color);
+    font-weight: 600;
+}
+
+.path-mod-eportfolio .epf-grading__title {
+    margin: 0;
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+.path-mod-eportfolio .epf-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.path-mod-eportfolio .epf-pager .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+.path-mod-eportfolio .epf-pager .icon {
+    margin: 0;
+}
+
+.path-mod-eportfolio .epf-pager__position {
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.path-mod-eportfolio .epf-detail__back .icon {
+    margin: 0;
+}
+
+.path-mod-eportfolio .epf-grading__panel .mform .fitem.row {
+    margin-right: 0;
+    margin-left: 0;
+}
+
+/* The panel is narrow: labels above the fields. */
+.path-mod-eportfolio .epf-grading__panel .mform .fitem.row > .col-md-3,
+.path-mod-eportfolio .epf-grading__panel .mform .fitem.row > .col-md-9 {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.path-mod-eportfolio .epf-grading__panel input[name="grade"] {
+    max-width: 8rem;
+}
+
+.path-mod-eportfolio .epf-grading__panel .fitem_actionbuttons .felement,
+.path-mod-eportfolio .epf-grading__panel [data-groupname="buttonar"] .felement {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+@media (min-width: 1200px) {
+    .path-mod-eportfolio .epf-grading__panel {
+        position: sticky;
+        top: calc(var(--navbar-height, 60px) + 1rem);
+    }
+}
+
+/* Visible focus for all interactive elements of the plugin. */
+.path-mod-eportfolio .epf-submissions a:focus-visible,
+.path-mod-eportfolio .epf-grading a:focus-visible,
+.path-mod-eportfolio .epf-mysubmissions a:focus-visible {
+    outline: 2px solid var(--epf-accent, var(--bs-primary));
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .path-mod-eportfolio .epf-progress .progress-bar {
+        transition: none;
+    }
+}

@@ -1,0 +1,230 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_eportfolio/submissions
+
+    Overview of all submissions of an activity for graders: grading progress, status filter, search and a table
+    with the actions per submission.
+
+    Works without JavaScript: the toolbar is a GET form, rows that do not match the filter are rendered with the
+    attribute hidden, the sorting is by name and the row menu is shown as plain link. The AMD module
+    mod_eportfolio/submissions filters, searches and sorts without page reload and asks for confirmation before
+    "Allow new submission".
+
+    Classes required for JS:
+    * none
+
+    Data attributes required for JS:
+    * data-region="epf-submissions" on the wrapper, "epf-submissions-form", "epf-search", "epf-resultinfo",
+      "epf-submissions-table", "epf-noresults" and "submission" (rows)
+    * data-status, data-search and data-sort-* on the rows, data-sortkey and data-sorttype on the column headers
+    * data-action="mod_eportfolio/allow-resubmission" and data-rowcontext on the links "Allow new submission"
+
+    Context variables required for this template:
+    * cmid - course module id
+    * formaction - URL of view.php
+    * query - current search text
+    * total, gradedcount, percent, progresstext - grading progress
+    * filters - list of {value, label, checked} for the status filter
+    * resultinfo - text "x of y shown"
+    * noresults - true, if no row matches the filter
+    * rows - list of submissions, see example
+    * noresultsstate - context of local_eportfolio/empty_state for an empty result
+
+    Example context (json):
+    {
+        "cmid": 42,
+        "formaction": "https://moodle.example.com/mod/eportfolio/view.php",
+        "query": "",
+        "total": 3,
+        "gradedcount": 2,
+        "percent": 67,
+        "progresstext": "2 of 3 graded",
+        "filters": [
+            {"value": "all", "label": "All (3)", "checked": false},
+            {"value": "open", "label": "Open (1)", "checked": true},
+            {"value": "graded", "label": "Graded (2)", "checked": false}
+        ],
+        "resultinfo": "1 of 3 shown",
+        "noresults": false,
+        "rows": [
+            {
+                "eportid": 7,
+                "hidden": false,
+                "status": "open",
+                "isgraded": false,
+                "search": "anna example learning journal",
+                "userpicture": "",
+                "fullname": "Anna Example",
+                "title": "Learning journal",
+                "timecreated": 1765000000,
+                "timeiso": "2025-12-06T05:46:40Z",
+                "timeformatted": "06/12/25",
+                "gradevalue": -1,
+                "gradeformatted": "",
+                "hasfeedback": false,
+                "gradeurl": "https://moodle.example.com/mod/eportfolio/grade.php?id=42&eportid=7",
+                "deleteurl": "https://moodle.example.com/mod/eportfolio/actions.php?id=42&eportid=7&action=delete",
+                "rowcontext": "Learning journal by Anna Example",
+                "moreactionslabel": "More actions for Learning journal by Anna Example"
+            },
+            {
+                "eportid": 8,
+                "hidden": true,
+                "status": "graded",
+                "isgraded": true,
+                "search": "ben sample project report",
+                "userpicture": "",
+                "fullname": "Ben Sample",
+                "title": "Project report",
+                "timecreated": 1764900000,
+                "timeiso": "2025-12-05T02:00:00Z",
+                "timeformatted": "05/12/25",
+                "gradevalue": 85,
+                "gradeformatted": "85 %",
+                "hasfeedback": true,
+                "gradeurl": "https://moodle.example.com/mod/eportfolio/grade.php?id=42&eportid=8",
+                "deleteurl": "https://moodle.example.com/mod/eportfolio/actions.php?id=42&eportid=8&action=delete",
+                "rowcontext": "Project report by Ben Sample",
+                "moreactionslabel": "More actions for Project report by Ben Sample"
+            }
+        ],
+        "noresultsstate": {
+            "iconkey": "a/search",
+            "iconcomponent": "core",
+            "heading": "No matching submissions",
+            "text": "Change the search text or the status filter.",
+            "h3": true,
+            "resetfilter": true,
+            "hasactions": true,
+            "actions": [
+                {"url": "https://moodle.example.com/mod/eportfolio/view.php?id=42&status=all", "label": "Reset filter", "primary": false}
+            ]
+        }
+    }
+}}
+<div class="epf-submissions" data-region="epf-submissions">
+    <div class="epf-submissions__head">
+        <h2 class="h4 epf-submissions__title">{{#str}}submissions:heading, mod_eportfolio{{/str}}</h2>
+        <div class="epf-progress">
+            <span class="epf-progress__text" aria-hidden="true">{{progresstext}}</span>
+            <div class="progress" role="progressbar" aria-label="{{#str}}submissions:progress:label, mod_eportfolio{{/str}}"
+                    aria-valuenow="{{gradedcount}}" aria-valuemin="0" aria-valuemax="{{total}}" aria-valuetext="{{progresstext}}">
+                <div class="progress-bar" style="width: {{percent}}%"></div>
+            </div>
+        </div>
+    </div>
+
+    <form class="epf-toolbar" method="get" action="{{formaction}}" role="search" data-region="epf-submissions-form">
+        <input type="hidden" name="id" value="{{cmid}}">
+        <div class="epf-toolbar__search">
+            <label for="epf-submissions-search-{{uniqid}}" class="visually-hidden">{{#str}}submissions:search, mod_eportfolio{{/str}}</label>
+            <span class="epf-toolbar__search-icon" aria-hidden="true">{{#pix}}a/search, core{{/pix}}</span>
+            <input type="search" class="form-control" id="epf-submissions-search-{{uniqid}}" name="q" value="{{query}}"
+                    placeholder="{{#str}}submissions:search, mod_eportfolio{{/str}}" autocomplete="off" data-region="epf-search">
+        </div>
+        <fieldset class="epf-chipfilter">
+            <legend class="visually-hidden">{{#str}}submissions:filter:legend, mod_eportfolio{{/str}}</legend>
+            {{#filters}}
+                <input type="radio" class="btn-check" name="status" value="{{value}}" id="epf-submissions-status-{{value}}-{{uniqid}}"
+                        autocomplete="off"{{#checked}} checked{{/checked}}>
+                <label class="btn btn-outline-secondary btn-sm" for="epf-submissions-status-{{value}}-{{uniqid}}">{{label}}</label>
+            {{/filters}}
+        </fieldset>
+        <button type="submit" class="btn btn-secondary btn-sm epf-toolbar__submit">{{#str}}submissions:filter:apply, mod_eportfolio{{/str}}</button>
+    </form>
+
+    <p class="epf-resultinfo" aria-live="polite" data-region="epf-resultinfo">{{resultinfo}}</p>
+
+    <div class="table-responsive epf-submissions__tablewrap" data-region="epf-submissions-table"{{#noresults}} hidden{{/noresults}}>
+        <table class="table align-middle epf-submissions__table">
+            <caption class="visually-hidden">{{#str}}submissions:caption, mod_eportfolio{{/str}}</caption>
+            <thead>
+                <tr>
+                    <th scope="col" data-sortkey="name" data-sorttype="text" aria-sort="ascending">{{#str}}submissions:col:participant, mod_eportfolio{{/str}}</th>
+                    <th scope="col" data-sortkey="title" data-sorttype="text">{{#str}}submissions:col:title, mod_eportfolio{{/str}}</th>
+                    <th scope="col" data-sortkey="time" data-sorttype="number">{{#str}}submissions:col:submitted, mod_eportfolio{{/str}}</th>
+                    <th scope="col" data-sortkey="status" data-sorttype="text">{{#str}}submissions:col:status, mod_eportfolio{{/str}}</th>
+                    <th scope="col" data-sortkey="grade" data-sorttype="number">{{#str}}submissions:col:grade, mod_eportfolio{{/str}}</th>
+                    <th scope="col">{{#str}}submissions:col:actions, mod_eportfolio{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                <tr data-region="submission" data-status="{{status}}" data-search="{{search}}" data-sort-name="{{fullname}}"
+                        data-sort-title="{{title}}" data-sort-time="{{timecreated}}" data-sort-status="{{status}}"
+                        data-sort-grade="{{gradevalue}}"{{#hidden}} hidden{{/hidden}}>
+                    <td>
+                        <span class="epf-person"><span class="epf-person__picture" aria-hidden="true">{{{userpicture}}}</span><span class="epf-person__name">{{fullname}}</span></span>
+                    </td>
+                    <td class="epf-submissions__title-cell">{{title}}</td>
+                    <td class="text-nowrap"><time datetime="{{timeiso}}">{{timeformatted}}</time></td>
+                    <td>
+                        {{#isgraded}}
+                            <span class="badge rounded-pill text-bg-success epf-badge">{{#pix}}i/checked, core{{/pix}}{{#str}}status:graded, mod_eportfolio{{/str}}</span>
+                        {{/isgraded}}
+                        {{^isgraded}}
+                            <span class="badge rounded-pill text-bg-warning epf-badge">{{#pix}}i/duration, core{{/pix}}{{#str}}status:open, mod_eportfolio{{/str}}</span>
+                        {{/isgraded}}
+                    </td>
+                    <td class="text-nowrap">
+                        {{#isgraded}}
+                            <span class="epf-grade">{{gradeformatted}}</span>
+                            {{#hasfeedback}}
+                                <span class="epf-grade__feedback">{{#pix}}t/message, core{{/pix}}<span class="visually-hidden">{{#str}}feedback:available, mod_eportfolio{{/str}}</span></span>
+                            {{/hasfeedback}}
+                        {{/isgraded}}
+                        {{^isgraded}}
+                            <span aria-hidden="true">&mdash;</span><span class="visually-hidden">{{#str}}grade:notgraded, mod_eportfolio{{/str}}</span>
+                        {{/isgraded}}
+                    </td>
+                    <td>
+                        <div class="epf-submissions__actions">
+                            {{#isgraded}}
+                                <a href="{{gradeurl}}" class="btn btn-outline-secondary btn-sm">{{#str}}submissions:btn:regrade, mod_eportfolio{{/str}}<span class="visually-hidden">: {{rowcontext}}</span></a>
+                            {{/isgraded}}
+                            {{^isgraded}}
+                                <a href="{{gradeurl}}" class="btn epf-btn-accent btn-sm">{{#str}}submissions:btn:grade, mod_eportfolio{{/str}}<span class="visually-hidden">: {{rowcontext}}</span></a>
+                            {{/isgraded}}
+                            <div class="dropdown epf-rowmenu">
+                                <button type="button" class="btn btn-icon btn-sm epf-rowmenu__toggle" id="epf-rowmenu-{{eportid}}-{{uniqid}}"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                    {{#pix}}i/moremenu, core{{/pix}}<span class="visually-hidden">{{moreactionslabel}}</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="epf-rowmenu-{{eportid}}-{{uniqid}}">
+                                    <li>
+                                        <a class="dropdown-item text-danger epf-rowmenu__danger" href="{{deleteurl}}"
+                                                data-action="mod_eportfolio/allow-resubmission" data-rowcontext="{{rowcontext}}">
+                                            {{#pix}}e/undo, core{{/pix}}{{#str}}overview:table:btn:delete, mod_eportfolio{{/str}}<span class="visually-hidden">: {{rowcontext}}</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {{/rows}}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="epf-submissions__noresults" data-region="epf-noresults"{{^noresults}} hidden{{/noresults}}>
+        {{#noresultsstate}}
+            {{> local_eportfolio/empty_state }}
+        {{/noresultsstate}}
+    </div>
+</div>

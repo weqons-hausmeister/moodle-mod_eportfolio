@@ -22,14 +22,13 @@
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-require('../../config.php');
-require_once('locallib.php');
+require(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/locallib.php');
 
 $id = required_param('id', PARAM_INT);  // Course Module.
 $eportid = required_param('eportid', PARAM_INT);  // ID eport.
 $action = required_param('action', PARAM_ALPHA);
-$sesskey = required_param('sesskey', PARAM_ALPHANUM);
-$page = optional_param('page', 0, PARAM_INT);
+$confirm = optional_param('confirm', 0, PARAM_BOOL);
 
 $cm = get_coursemodule_from_id('eportfolio', $id, 0, false, MUST_EXIST);
 $course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
@@ -39,33 +38,22 @@ require_login($course, true, $cm);
 
 $modulecontext = context_module::instance($cm->id);
 
+$redirecturl = new moodle_url('/mod/eportfolio/view.php', ['id' => $cm->id]);
+
 if (!has_capability('mod/eportfolio:grade_eport', $modulecontext)) {
-    redirect(new moodle_url('/mod/eportfolio/view.php', ['id' => $id, 'page' => $page]),
-            get_string('error:missingcapability:actions', 'mod_eportfolio'),
+    redirect($redirecturl, get_string('error:missingcapability:actions', 'mod_eportfolio'),
             null, \core\output\notification::NOTIFY_ERROR);
 }
 
 require_sesskey();
 
-$urlparams = [
-        'id' => $id,
-        'eportid' => $eportid,
-        'sesskey' => $sesskey,
-        'action' => $action,
-        'page' => $page,
-];
-
-$url = new moodle_url('/mod/eportfolio/actions.php', $urlparams);
+$url = new moodle_url('/mod/eportfolio/actions.php', ['id' => $cm->id, 'eportid' => $eportid, 'action' => $action]);
 
 // Set page layout.
 $PAGE->set_url($url);
 $PAGE->set_context($modulecontext);
-$PAGE->set_title(get_string('actions:header', 'mod_eportfolio'));
-$PAGE->set_heading(get_string('actions:header', 'mod_eportfolio'));
-$PAGE->set_pagelayout('base');
-$PAGE->add_body_class('limitedwith');
-
-$redirecturl = new moodle_url('/mod/eportfolio/view.php', ['id' => $id, 'page' => $page]);
+$PAGE->set_title(format_string($moduleinstance->name));
+$PAGE->set_heading(format_string($course->fullname));
 
 if ($action === 'delete') {
 
@@ -78,10 +66,43 @@ if ($action === 'delete') {
                 null, \core\output\notification::NOTIFY_ERROR);
     }
 
-    // Now delete the main file.
+    if (!$confirm) {
+        // Without JavaScript the link leads here: ask for confirmation first, the deletion is a POST request.
+        $title = !empty($eport->title) ? $eport->title : mod_eportfolio_get_h5p_title($eport->fileidcontext);
+        $users = mod_eportfolio_get_users([$eport->usermodified]);
+        $name = isset($users[$eport->usermodified]) ? fullname($users[$eport->usermodified]) : get_string('unknownuser');
+
+        $continueurl = new moodle_url('/mod/eportfolio/actions.php', ['id' => $cm->id, 'eportid' => $eport->id,
+                'action' => 'delete', 'confirm' => 1, 'sesskey' => sesskey()]);
+        $continue = new single_button($continueurl, get_string('overview:table:btn:delete', 'mod_eportfolio'), 'post',
+                single_button::BUTTON_DANGER);
+
+        // The confirmation box wraps the message in a paragraph, so the parts are blocks of inline elements.
+        $message = html_writer::tag('strong', s(get_string('submissions:rowcontext', 'mod_eportfolio',
+                        ['title' => $title, 'name' => $name])), ['class' => 'd-block mb-2']);
+        $message .= html_writer::span(s(get_string('delete:checkconfirm', 'mod_eportfolio')), 'd-block mb-2');
+        $message .= html_writer::span(s(get_string('overview:table:btn:delete:help', 'mod_eportfolio')), 'd-block');
+
+        echo $OUTPUT->header();
+        echo $OUTPUT->confirm($message, $continue, $redirecturl, [
+                'confirmtitle' => get_string('delete:header', 'mod_eportfolio'),
+                'headinglevel' => 2,
+        ]);
+        echo $OUTPUT->footer();
+        die();
+    }
+
+    if (!data_submitted()) {
+        // Only delete on a POST request (confirmation page or confirmation dialogue).
+        redirect($redirecturl);
+    }
+
     $fs = get_file_storage();
     $file = $fs->get_file_by_id($eport->fileidcontext);
 
+    $filename = !empty($eport->title) ? $eport->title : ($file ? $file->get_filename() : '');
+
+    // Delete the main file. If it is gone already, the grade and the share are removed anyway.
     if (!empty($file)) {
 
         // We use the pathnamehash to get the H5P file.
@@ -99,48 +120,34 @@ if ($action === 'delete') {
 
         // Finally delete the selected file.
         $file->delete();
-
-        // Check, if a grade exists.
-        $gradeexists = $DB->get_record('eportfolio_grade',
-                ['userid' => $eport->usermodified, 'fileidcontext' => $eport->fileidcontext, 'cmid' => $eport->cmid]);
-
-        if (!empty($gradeexists)) {
-            $DB->delete_records('eportfolio_grade', ['id' => $gradeexists->id]);
-        }
-
-        if ($DB->delete_records('local_eportfolio_share', ['id' => $eport->id])) {
-
-            // Trigger event for withdrawing sharing of ePortfolio.
-            $filename = '';
-            if (!empty($eport->title)) {
-                $filename = $eport->title;
-            } else {
-                $filename = $file->get_filename();
-            }
-
-            $event = \mod_eportfolio\event\deleted_eportfolio::create([
-                    'objectid' => $eport->fileidcontext,
-                    'context' => $modulecontext,
-                    'other' => [
-                            'description' => get_string('event:eportfolio:deleted', 'mod_eportfolio',
-                                    ['userid' => $USER->id, 'filename' => $filename,
-                                            'fileidcontext' => $eport->fileidcontext]),
-                    ],
-            ]);
-            $event->add_record_snapshot('course', $course);
-            $event->add_record_snapshot('eportfolio', $moduleinstance);
-            $event->trigger();
-
-            redirect($redirecturl, get_string('delete:success', 'local_eportfolio'),
-                    null, \core\output\notification::NOTIFY_SUCCESS);
-
-        } else {
-            redirect($redirecturl, get_string('delete:error', 'local_eportfolio'),
-                    null, \core\output\notification::NOTIFY_ERROR);
-
-        }
-    } else {
-        redirect($redirecturl, get_string('delete:error', 'local_eportfolio'),
-                null, \core\output\notification::NOTIFY_ERROR);
     }
+
+    // Delete the grade, if one exists.
+    $DB->delete_records('eportfolio_grade',
+            ['userid' => $eport->usermodified, 'fileidcontext' => $eport->fileidcontext, 'cmid' => $eport->cmid]);
+
+    if ($DB->delete_records('local_eportfolio_share', ['id' => $eport->id])) {
+
+        // Trigger event for withdrawing sharing of ePortfolio.
+        $event = \mod_eportfolio\event\deleted_eportfolio::create([
+                'objectid' => $eport->fileidcontext,
+                'context' => $modulecontext,
+                'other' => [
+                        'description' => get_string('event:eportfolio:deleted', 'mod_eportfolio',
+                                ['userid' => $USER->id, 'filename' => $filename,
+                                        'fileidcontext' => $eport->fileidcontext]),
+                ],
+        ]);
+        $event->add_record_snapshot('course', $course);
+        $event->add_record_snapshot('eportfolio', $moduleinstance);
+        $event->trigger();
+
+        redirect($redirecturl, get_string('delete:success', 'mod_eportfolio'),
+                null, \core\output\notification::NOTIFY_SUCCESS);
+    }
+
+    redirect($redirecturl, get_string('delete:error', 'mod_eportfolio'),
+            null, \core\output\notification::NOTIFY_ERROR);
 }
+
+redirect($redirecturl);

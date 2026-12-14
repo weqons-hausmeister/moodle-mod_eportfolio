@@ -1,0 +1,107 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_eportfolio/my_submission
+
+    Overview of a participant: a card per own submission with status, date of submission, grade, grader,
+    date of grading, an excerpt of the feedback and a link to the submission.
+
+    Classes required for JS:
+    * none
+
+    Data attributes required for JS:
+    * none
+
+    Context variables required for this template:
+    * submissions - list of submissions:
+      title, isgraded, timeiso, timeformatted, viewurl, gradeformatted, gradername, gradediso, gradedformatted,
+      feedback (formatted HTML, optional), feedbackfileurl and feedbackfilename (optional)
+
+    Example context (json):
+    {
+        "submissions": [
+            {
+                "title": "Learning journal",
+                "isgraded": true,
+                "timeiso": "2025-12-06T05:46:40Z",
+                "timeformatted": "06/12/25",
+                "viewurl": "https://moodle.example.com/mod/eportfolio/grade.php?id=42&eportid=7",
+                "gradeformatted": "85 %",
+                "gradername": "Tom Teacher",
+                "gradediso": "2025-12-08T14:30:00Z",
+                "gradedformatted": "08/12/25, 14:30",
+                "feedback": "<p>Well structured, the reflection could be more detailed.</p>",
+                "feedbackfileurl": "",
+                "feedbackfilename": ""
+            }
+        ]
+    }
+}}
+<section class="epf-mysubmissions" aria-labelledby="epf-mysubmissions-{{uniqid}}">
+    <h2 class="h4" id="epf-mysubmissions-{{uniqid}}">{{#str}}mysubmission:heading, mod_eportfolio{{/str}}</h2>
+    {{#submissions}}
+        <article class="epf-panel epf-mysubmission">
+            <div class="epf-mysubmission__head">
+                <h3 class="epf-panel__title">{{title}}</h3>
+                {{#isgraded}}
+                    <span class="badge rounded-pill text-bg-success epf-badge">{{#pix}}i/checked, core{{/pix}}{{#str}}status:graded, mod_eportfolio{{/str}}</span>
+                {{/isgraded}}
+                {{^isgraded}}
+                    <span class="badge rounded-pill text-bg-warning epf-badge">{{#pix}}i/duration, core{{/pix}}{{#str}}status:open, mod_eportfolio{{/str}}</span>
+                {{/isgraded}}
+            </div>
+            <dl class="epf-facts">
+                <div class="epf-facts__item">
+                    <dt>{{#str}}submissions:col:submitted, mod_eportfolio{{/str}}</dt>
+                    <dd><time datetime="{{timeiso}}">{{timeformatted}}</time></dd>
+                </div>
+                <div class="epf-facts__item">
+                    <dt>{{#str}}gradeform:gradeview, mod_eportfolio{{/str}}</dt>
+                    <dd>
+                        {{#isgraded}}<span class="epf-grade">{{gradeformatted}}</span>{{/isgraded}}
+                        {{^isgraded}}<span aria-hidden="true">&mdash;</span><span class="visually-hidden">{{#str}}grade:notgraded, mod_eportfolio{{/str}}</span>{{/isgraded}}
+                    </dd>
+                </div>
+                {{#isgraded}}
+                    <div class="epf-facts__item">
+                        <dt>{{#str}}gradeform:grader, mod_eportfolio{{/str}}</dt>
+                        <dd>{{gradername}}</dd>
+                    </div>
+                    {{#gradedformatted}}
+                        <div class="epf-facts__item">
+                            <dt>{{#str}}gradeform:timegraded, mod_eportfolio{{/str}}</dt>
+                            <dd><time datetime="{{gradediso}}">{{gradedformatted}}</time></dd>
+                        </div>
+                    {{/gradedformatted}}
+                {{/isgraded}}
+                {{#feedback}}
+                    <div class="epf-facts__item epf-facts__item--block">
+                        <dt>{{#str}}mysubmission:feedback, mod_eportfolio{{/str}}</dt>
+                        <dd class="epf-feedback epf-feedback--excerpt">{{{feedback}}}</dd>
+                    </div>
+                {{/feedback}}
+                {{#feedbackfileurl}}
+                    <div class="epf-facts__item epf-facts__item--block">
+                        <dt>{{#str}}gradeform:feedbackfile, mod_eportfolio{{/str}}</dt>
+                        <dd><a href="{{feedbackfileurl}}">{{feedbackfilename}}</a></dd>
+                    </div>
+                {{/feedbackfileurl}}
+            </dl>
+            <a href="{{viewurl}}" class="btn epf-btn-accent">{{#str}}mysubmission:view, mod_eportfolio{{/str}}<span class="visually-hidden">: {{title}}</span></a>
+        </article>
+    {{/submissions}}
+</section>

@@ -68,49 +68,94 @@ $string['eportfolio:addinstance'] = 'Add new ePortfolio Grading';
 $string['eportfolio:grade_eport'] = 'Grade ePortfolio';
 $string['eportfolio:view'] = 'View ePortfolio';
 
-$string['error:noeportfoliocourse'] = 'This course has not been marked as an ePortfolio course!';
-$string['error:noeportfolios:found'] = 'There are currently no ePortfolios available for grading!';
-$string['error:noeportfolios:found:student'] = 'You have not yet submitted an ePortfolio for grading!
-Open your ePortfolio and select one for grading.';
-$string['error:noeportfolios:found:student:link'] = 'View my ePortfolio';
-$string['error:noeportfolio:file:found'] = 'The requested file could not be found!';
+$string['error:noeportfolio:file:found'] = 'The requested file could not be found.';
 $string['error:submission:wrongactivity'] = 'The requested submission does not belong to this activity.';
 $string['error:missingcapability:actions'] =
-        'You do not have the required capabilities to perform the selected action!';
+        'You do not have the required capabilities to perform the selected action.';
 
-$string['actions:header'] = 'Perform action';
+// Course is not marked as ePortfolio course.
+$string['noeportfoliocourse:heading'] = 'This course is not an ePortfolio course';
+$string['noeportfoliocourse:text'] =
+        'Mark the course as ePortfolio course in the course settings, so that participants can submit their ePortfolios here.';
+$string['noeportfoliocourse:action'] = 'Open course settings';
+$string['noeportfoliocourse:student:heading'] = 'Submissions are not available yet';
+$string['noeportfoliocourse:student:text'] = 'This activity is not ready for submissions yet. Please contact your teacher.';
 
-// Overview table.
-$string['overview:table:title'] = 'Filename/Title';
-$string['overview:table:userfullname'] = 'Shared by';
-$string['overview:table:sharestart'] = 'Shared on';
-$string['overview:table:grade'] = 'Grading';
-$string['overview:table:actions'] = 'Actions';
+// Overview for graders.
+$string['submissions:heading'] = 'Submissions';
+$string['submissions:caption'] = 'Submissions shared for grading in this activity';
+$string['submissions:progress'] = '{$a->graded} of {$a->total} graded';
+$string['submissions:progress:label'] = 'Grading progress';
+$string['submissions:search'] = 'Search by name or title';
+$string['submissions:filter:legend'] = 'Filter by status';
+$string['submissions:filter:all'] = 'All ({$a})';
+$string['submissions:filter:open'] = 'Open ({$a})';
+$string['submissions:filter:graded'] = 'Graded ({$a})';
+$string['submissions:filter:apply'] = 'Apply';
+$string['submissions:filter:reset'] = 'Reset filter';
+$string['submissions:resultinfo'] = '{$a->shown} of {$a->total} shown';
+$string['submissions:col:participant'] = 'Participant';
+$string['submissions:col:title'] = 'Title';
+$string['submissions:col:submitted'] = 'Submitted on';
+$string['submissions:col:status'] = 'Status';
+$string['submissions:col:grade'] = 'Grade';
+$string['submissions:col:actions'] = 'Actions';
+$string['submissions:btn:grade'] = 'Grade';
+$string['submissions:btn:regrade'] = 'Edit grade';
+$string['submissions:rowcontext'] = '{$a->title} by {$a->name}';
+$string['submissions:moreactions'] = 'More actions for {$a}';
+$string['submissions:empty:heading'] = 'No submissions yet';
+$string['submissions:empty:text'] =
+        'As soon as participants share an ePortfolio for grading in this activity, it will be listed here.';
+$string['submissions:noresults:heading'] = 'No matching submissions';
+$string['submissions:noresults:text'] = 'Change the search text or the status filter.';
+$string['status:open'] = 'Open';
+$string['status:graded'] = 'Graded';
+$string['grade:percent'] = '{$a} %';
+$string['grade:notgraded'] = 'Not graded';
+$string['feedback:available'] = 'Feedback available';
+$string['notspecified'] = 'Not specified';
 
-$string['overview:table:btn:grade'] = 'Add grading';
-$string['overview:table:btn:view'] = 'View grading';
+// Own submissions of participants.
+$string['mysubmission:heading'] = 'Your submission';
+$string['mysubmission:feedback'] = 'Feedback';
+$string['mysubmission:view'] = 'View';
+$string['mysubmission:empty:heading'] = 'You have not submitted an ePortfolio yet';
+$string['mysubmission:empty:text'] = 'Share an ePortfolio via Share → For grading.';
+$string['mysubmission:empty:action'] = 'Go to my ePortfolio';
+
 $string['overview:table:btn:delete'] = 'Allow new submission';
 $string['overview:table:btn:delete:help'] = 'Clicking on "Allow new submission" will remove the current submission and delete the existing grade.
 Course participants will be given the option to resubmit their submission, e.g. to provide a corrected version.';
+
+// Grading page.
+$string['grading:navigation'] = 'Submission navigation';
+$string['grading:previous'] = 'Previous';
+$string['grading:next'] = 'Next';
+$string['grading:position'] = '{$a->position} of {$a->total}';
 
 // Grading form.
 $string['gradeform:header'] = 'Grade & Feedback';
 $string['gradeform:grade'] = 'Grade (in %)';
 $string['gradeform:grade_help'] = 'Specify grading as a percentage.';
+$string['gradeform:grade:error'] = 'Value between 0 and 100';
 $string['gradeform:feedbacktext'] = 'Feedback as comment';
 $string['gradeform:feedbackfile'] = 'Feedback as file';
 $string['gradeform:gradeview'] = 'Grade';
 $string['gradeform:grader'] = 'Grading by';
 $string['gradeform:timegraded'] = 'Graded on';
 $string['gradeform:backbtn'] = 'Back to overview';
+$string['gradeform:saveandnext'] = 'Save and next open';
+$string['gradeform:save'] = 'Save';
 $string['gradeform:savegrade'] = 'Save grade';
 
 // Insert & Update grading.
-$string['grade:insert:success'] = 'Your grading has been successfully saved!';
-$string['grade:insert:error'] = 'An error occurred while saving the grading! Please try again!';
-$string['grade:update:success'] = 'Your grading has been successfully updated!';
-$string['grade:update:error'] = 'An error occurred while updating the grading! Please try again!';
-$string['grade:cancelled'] = 'The grading was cancelled!';
+$string['grade:insert:success'] = 'Your grading has been saved.';
+$string['grade:insert:error'] = 'An error occurred while saving the grading. Please try again.';
+$string['grade:update:success'] = 'Your grading has been updated.';
+$string['grade:update:error'] = 'An error occurred while updating the grading. Please try again.';
+$string['grade:cancelled'] = 'The grading was cancelled.';
+$string['grade:allgraded'] = 'All submissions graded';
 
 // Message provider.
 $string['messageprovider:grading'] = 'Notification about new assessments for ePortfolio';
@@ -149,11 +194,11 @@ $string['message:gradingduedate:contexturlname'] = 'View ePortfolio grading acti
 
 // Delete shared ePortfolio.
 $string['delete:header'] = 'Allow new submission?';
-$string['delete:confirm'] = 'Confirm';
-$string['delete:checkconfirm'] = '<b>Do you really want to allow a new submission for this file?</b><br><br>
-<b>The submitted file and any existing grades will also be deleted!</b>';
-$string['delete:success'] = 'The selected file was deleted successfully!';
-$string['delete:error'] = 'There was an error while deleting the file! Please try again!';
+$string['delete:checkconfirm'] = 'Do you really want to allow a new submission for this file?
+The submitted file and any existing grade will be deleted.';
+$string['delete:success'] = 'The submission has been removed. The participant can submit again.';
+$string['delete:error'] = 'There was an error while removing the submission. Please try again.';
+
 
 // Events.
 $string['event:eportfolio:deleted:name'] = 'ePortfolio deleted';
